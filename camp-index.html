@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syed Basir Ahmed</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 6px; font-size: 28px; }
+  .sub { text-align: center; color: #666; margin-bottom: 20px; font-size: 14px; }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  h2 { font-size: 18px; margin-bottom: 14px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #444; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: #2563eb; }
+  .btn {
+    border: none;
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-gray { background: #e5e7eb; color: #222; }
+  .btn-gray:hover { background: #d1d5db; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn-edit { background: #f59e0b; color: #fff; }
+  .btn-delete { background: #ef4444; color: #fff; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .toolbar input { flex: 1; min-width: 200px; }
+  .count { color: #666; font-size: 14px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #e5e7eb; padding: 10px 12px; text-align: left; }
+  th { background: #111827; color: #fff; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  td .btn { margin-right: 6px; }
+  .empty { text-align: center !important; color: #888; padding: 24px !important; }
+  .msg { margin-top: 10px; font-size: 13px; }
+  .msg.ok { color: #15803d; }
+  .msg.err { color: #dc2626; }
+  .storage-bar {
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 14px; line-height: 1.5; border: 1px solid;
+  }
+  .storage-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .storage-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>User Data</h1>
+  <p class="sub">User add karo, edit karo, delete karo — data browser me save hota hai</p>
+
+  <div class="storage-bar" id="storageBar">Storage check ho raha hai...</div>
+
+  <!-- Add / Edit Form -->
+  <div class="card">
+    <h2 id="formTitle">Naya User Add Karo</h2>
+    <form id="userForm">
+      <div class="form-grid">
+        <div>
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" placeholder="e.g. Ahmed Khan" required>
+        </div>
+        <div>
+          <label for="email">Email *</label>
+          <input type="email" id="email" placeholder="e.g. ahmed@example.com" required>
+        </div>
+        <div>
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" placeholder="e.g. 0300 1234567">
+        </div>
+        <div>
+          <label for="city">City</label>
+          <input type="text" id="city" placeholder="e.g. Karachi">
+        </div>
+        <div>
+          <label for="age">Age</label>
+          <input type="number" id="age" placeholder="e.g. 25" min="1" max="120">
+        </div>
+        <div>
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="">Select karo</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Add User</button>
+        <button type="button" class="btn btn-gray" id="cancelBtn" style="display:none;">Cancel</button>
+      </div>
+      <p class="msg" id="msg"></p>
+    </form>
+  </div>
+
+  <!-- Users List -->
+  <div class="card">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search name, email, phone ya city...">
+      <span class="count" id="count"></span>
+      <button class="btn btn-gray btn-sm" id="exportBtn" title="CSV file download hogi">Export CSV</button>
+      <button class="btn btn-gray btn-sm" id="exportJsonBtn" title="Backup file (JSON) download hogi">Export Backup</button>
+      <label class="btn btn-gray btn-sm" for="importFile" style="cursor:pointer;">Import Backup</label>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+      <button class="btn btn-gray btn-sm" id="clearBtn">Clear All</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  var KEY = 'userDataList';
+  var memoryFallback = null; // agar localStorage block ho to data sirf memory me rahega
+  var storageOK = testStorage();
+  var users = load();
+  var editingId = null;
+
+  function testStorage() {
+    try {
+      localStorage.setItem('__storage_test__', '1');
+      localStorage.removeItem('__storage_test__');
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Pehli dafa sample users
+  if (users === null) {
+    users = [
+      { id: Date.now() + 1, name: 'Ahmed', email: 'ahmed@example.com', phone: '0345 0000000', city: 'Karachi', age: '28', gender: 'Male' },
+      { id: Date.now() + 2, name: 'Basir', email: 'basir@example.com', phone: '0313 0000000', city: 'Karachi', age: '30', gender: 'Male' }
+    ];
+    save();
+  }
+
+  var form = document.getElementById('userForm');
+  var tbody = document.getElementById('tbody');
+  var searchInput = document.getElementById('search');
+  var countEl = document.getElementById('count');
+  var msgEl = document.getElementById('msg');
+
+  function load() {
+    if (!storageOK) return memoryFallback;
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return []; }
+  }
+  function save() {
+    if (!storageOK) { memoryFallback = users; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(users)); }
+    catch (e) { storageOK = false; memoryFallback = users; showStorageBar(); }
+  }
+
+  function showStorageBar() {
+    var bar = document.getElementById('storageBar');
+    if (storageOK) {
+      bar.className = 'storage-bar storage-ok';
+      bar.innerHTML = '<b>Edversity Student Admission:</b> Admissions Open! Master Cloud Engineering & DevOps with hands-on training in AWS, Linux, Terraform, Docker, Kubernetes, and CI/CD';
+    } else {
+      bar.className = 'storage-bar storage-warn';
+      bar.innerHTML = '<b>⚠ Storage block hai (VS Code preview / file mode):</b> data sirf is page ke khule rehne tak yaad rahega, refresh pe ghayab ho sakta hai. <b>Hal:</b> VS Code me file pe right-click karke <b>Open with Live Server</b> chalao, ya page ko Chrome me kholo. Backup ke liye neeche <b>Export Backup</b> use karo.';
+    }
+  }
+  function showMsg(text, isOk) {
+    msgEl.textContent = text;
+    msgEl.className = 'msg ' + (isOk ? 'ok' : 'err');
+  }
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, function(c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function render() {
+    var q = searchInput.value.trim().toLowerCase();
+    var list = users.filter(function(u) {
+      return !q || [u.name, u.email, u.phone, u.city].join(' ').toLowerCase().includes(q);
+    });
+
+    countEl.textContent = list.length + ' user(s)';
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">Koi user nahi mila. Upar se naya user add karo.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(u, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td>' + esc(u.name) + '</td>' +
+        '<td>' + esc(u.email) + '</td>' +
+        '<td>' + esc(u.phone) + '</td>' +
+        '<td>' + esc(u.city) + '</td>' +
+        '<td>' + esc(u.age) + '</td>' +
+        '<td>' + esc(u.gender) + '</td>' +
+        '<td>' +
+          '<button class="btn btn-edit btn-sm" onclick="editUser(' + u.id + ')">Edit</button>' +
+          '<button class="btn btn-delete btn-sm" onclick="deleteUser(' + u.id + ')">Delete</button>' +
+        '</td></tr>';
+    }).join('');
+  }
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'Naya User Add Karo';
+    document.getElementById('submitBtn').textContent = 'Add User';
+    document.getElementById('cancelBtn').style.display = 'none';
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var data = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      age: document.getElementById('age').value.trim(),
+      gender: document.getElementById('gender').value
+    };
+
+    // Ek hi email dobara add na ho (edit ke ilawa)
+    var duplicate = users.some(function(u) {
+      return u.email.toLowerCase() === data.email.toLowerCase() && u.id !== editingId;
+    });
+    if (duplicate) {
+      showMsg('Ye email pehle se mojood hai. Dusra email try karo.', false);
+      return;
+    }
+
+    if (editingId) {
+      users = users.map(function(u) { return u.id === editingId ? Object.assign({ id: u.id }, data) : u; });
+      showMsg('User update ho gaya: ' + data.name, true);
+    } else {
+      users.unshift(Object.assign({ id: Date.now() }, data));
+      showMsg('User add ho gaya: ' + data.name, true);
+    }
+
+    save();
+    render();
+    resetForm();
+    searchInput.value = '';
+    render();
+  });
+
+  document.getElementById('cancelBtn').addEventListener('click', function() {
+    resetForm();
+    showMsg('', true);
+  });
+
+  function editUser(id) {
+    var u = users.find(function(x) { return x.id === id; });
+    if (!u) return;
+    editingId = id;
+    document.getElementById('name').value = u.name || '';
+    document.getElementById('email').value = u.email || '';
+    document.getElementById('phone').value = u.phone || '';
+    document.getElementById('city').value = u.city || '';
+    document.getElementById('age').value = u.age || '';
+    document.getElementById('gender').value = u.gender || '';
+    document.getElementById('formTitle').textContent = 'User Edit Karo';
+    document.getElementById('submitBtn').textContent = 'Update User';
+    document.getElementById('cancelBtn').style.display = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('name').focus();
+  }
+
+  function deleteUser(id) {
+    var u = users.find(function(x) { return x.id === id; });
+    if (!u || !confirm(u.name + ' ko delete kar dein?')) return;
+    users = users.filter(function(x) { return x.id !== id; });
+    if (editingId === id) resetForm();
+    save();
+    render();
+  }
+
+  searchInput.addEventListener('input', render);
+
+  document.getElementById('clearBtn').addEventListener('click', function() {
+    if (!users.length) return;
+    if (!confirm('Saaray users delete kar dein? Ye wapas nahi aayenge.')) return;
+    users = [];
+    save();
+    resetForm();
+    render();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function() {
+    if (!users.length) { alert('Export ke liye koi user nahi hai.'); return; }
+    var rows = [['Name','Email','Phone','City','Age','Gender']];
+    users.forEach(function(u) { rows.push([u.name, u.email, u.phone, u.city, u.age, u.gender]); });
+    var csv = rows.map(function(r) {
+      return r.map(function(c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'users.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Export / Import Backup (JSON) — storage block ho tab bhi data safe rahega
+  document.getElementById('exportJsonBtn').addEventListener('click', function() {
+    if (!users.length) { alert('Backup ke liye koi user nahi hai.'); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(users, null, 2)], { type: 'application/json' }));
+    a.download = 'users-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      try {
+        var data = JSON.parse(reader.result);
+        if (!Array.isArray(data)) throw new Error('Galat file hai');
+        users = data;
+        save();
+        render();
+        showMsg(data.length + ' user(s) backup se wapas aa gaye.', true);
+      } catch (err) {
+        showMsg('Backup file galat hai. Sirf is page ki Export Backup file dalo.', false);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  showStorageBar();
+  render();
+</script>
+<script>window.__CF$cv$params={r:'a6f712ec7c6f2223',t:'MTc5ODE5MzYxNA==',u:'01a2acb110277494bbef6395cb0963ea',ut:'CrSOy7m9yneVWj64thwcCkVDw-Sk7W39QNTWoV1qebVGGXC43Q1TvgtUKtVO1emDbOCb-aLnlFXeMAfoKEWlp2HYjliVK3zAgs5ITbpJJZ7xZwnV6wn-vMhI3yvhMjlFey_Vdsk28YF7GPT49BRdJA5uYsFAuOMFtk0Rtc8r5zrPdYtP4JsrNyaDqgxaNnSabQ',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6f712ec7c6f2223',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>
