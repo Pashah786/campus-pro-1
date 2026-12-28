@@ -27,4 +27,4 @@ jobs:
         with:
           context: .
           push: false
-          tags: Campus-1:latest
+          tags: campus-1:latest
