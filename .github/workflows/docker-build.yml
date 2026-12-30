@@ -37,3 +37,16 @@ jobs:
           tags: |
             pashaha66/campus1:1.0
             pashaha66/campus1:latest
+            pashaha66/campus1:${{ github.sha }}
+  deploy:
+    name: Deploy CampusFlow to K3s
+    needs: docker-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Deploy to Kubernetes
+        run: |
+          export KUBECONFIG="$HOME/.kube/config"
+          kubectl -n campus-1 set image deployment/campus1-deployment campus1=pashaha66/campus1:${GITHUB_SHA}
+          kubectl -n campus-1 rollout status deployment/campus1-deployment --timeout=180s
